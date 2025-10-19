@@ -18,14 +18,21 @@ function App() {
 
   return (
     <>
-      <div>
-         {data.content.length === 0 ? (
-          <p>listening...</p>
-      ) : (
-        data.content.map((content, i) => (
-        <p key={i}>{content}</p>
-      ))
-      )}
+      <div className="container">
+        <div className="input-container">
+          <input type="text"></input>  
+          <button>+</button>
+        </div> 
+        <div className="list-container">
+
+          {data.content.length === 0 ? (
+            <p>listening...</p>
+          ) : (
+          data.content.map((content, i) => (
+              <li key={i}>{content}</li>
+            ))
+          )}
+        </div>
       </div>
     </>
   )
