@@ -4,6 +4,7 @@ import './App.css'
 
 function App() {
   const [data, setData] = useState( {content: []} )
+  const [inputValue, setNewValue] = useState ('')
 
   useEffect(() => {
     fetch('http://localhost:5000/users').then(
@@ -14,14 +15,41 @@ function App() {
         setData(data)
       }
     ).catch(err => console.error("Error fetching:", err));
-  }, [])
+  }, )
+
+
+  function handleClick(){
+    if (!inputValue.trim()) return
+
+    fetch('http://localhost:5000/users/add', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ content: inputValue}),
+    }).then(
+      response => response.json()
+    ).then(
+      newItem => {
+        setData(prev => ({
+          content:[...prev.content, newItem.content ]
+      }))
+      setNewValue('')
+    }
+    ).catch(err => console.log('Error adding item', err))
+  }
 
   return (
     <>
       <div className="container">
         <div className="input-container">
-          <input type="text"></input>  
-          <button>+</button>
+          <input 
+            id="input" 
+            type="text"
+            value = {inputvalue}
+            onChange = {e => setInputValue(e.target.values)} 
+            ></input>  
+          <button onClick={handleClick}> + </button>
         </div> 
         <div className="list-container">
 

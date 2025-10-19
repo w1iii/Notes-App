@@ -32,6 +32,25 @@ app.get('/users', async(req, res) =>{
     }
 })
 
+app.post('/users/add', async (req, res) => {
+  const { content } = req.body;
+
+  if (!content || content.trim() === '') {
+    return res.status(400).json({ error: 'Content required' });
+  }
+
+  try {
+    const result = await pool.query(
+      'INSERT INTO users (content) VALUES ($1) RETURNING *',
+      [content]
+    );
+    res.status(201).json(result.rows[0]); // send the newly added row
+  } catch (err) {
+    console.error('Error adding content:', err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 app.listen(PORT, (req,res) => {
     console.log("listening to port", PORT)
 })
