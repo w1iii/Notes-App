@@ -25,19 +25,21 @@ app.use(express.json());
 
 app.use(cors())
 
-app.get('/users', async(req, res) =>{
-    try{
-        const result = await pool.query("SELECT * FROM notes")
-        const created = result.rows.map(row => row.created_at)
-        const content = result.rows.map(row => row.content)
-        res.json({ content })
-    
-    
-    }catch(err){
-        console.error("Error fetching data", err)
-        res.status(500).json({error: "Database error"})
-    }
-})
+
+// Load Database
+
+app.get('/users', async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM notes ORDER BY id ASC");
+    res.json(result.rows); // send full objects {id, content, created_at}
+  } catch (err) {
+    console.error("Error fetching data:", err);
+    res.status(500).json({ error: "Database error" });
+  }
+});
+
+
+// Add new item on the list
 
 app.post('/users/add', async (req, res) => {
   const {content}  = req.body;
@@ -58,6 +60,24 @@ app.post('/users/add', async (req, res) => {
     console.log(content)
   }
 });
+
+app.delete('/users/delete/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const result = await pool.query('DELETE FROM notes WHERE id = $1', [id]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Note not found' });
+    }
+
+    res.status(200).json({ message: 'Deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting content:', err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 
 app.listen(PORT, (req,res) => {
     console.log("listening to port", PORT)
