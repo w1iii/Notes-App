@@ -16,6 +16,13 @@ const pool = new Pool(
     }
 )
 
+pool.query('SELECT NOW()', (err, res) => {
+  if (err) console.error('❌ DB Connection Failed:', err.message);
+  else console.log('✅ DB Connected:', res.rows[0]);
+});
+
+app.use(express.json());
+
 app.use(cors())
 
 app.get('/users', async(req, res) =>{
@@ -33,7 +40,7 @@ app.get('/users', async(req, res) =>{
 })
 
 app.post('/users/add', async (req, res) => {
-  const { content } = req.body;
+  const {content}  = req.body;
 
   if (!content || content.trim() === '') {
     return res.status(400).json({ error: 'Content required' });
@@ -41,13 +48,14 @@ app.post('/users/add', async (req, res) => {
 
   try {
     const result = await pool.query(
-      'INSERT INTO users (content) VALUES ($1) RETURNING *',
-      [content]
+      'INSERT INTO notes (content) VALUES ($1) RETURNING *',
+      [content.trim()]
     );
     res.status(201).json(result.rows[0]); // send the newly added row
   } catch (err) {
     console.error('Error adding content:', err);
     res.status(500).json({ error: 'Database error' });
+    console.log(content)
   }
 });
 

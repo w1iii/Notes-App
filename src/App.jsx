@@ -15,11 +15,11 @@ function App() {
         setData(data)
       }
     ).catch(err => console.error("Error fetching:", err));
-  }, )
+  }, [])
 
 
   function handleClick(){
-    if (!inputValue.trim()) return
+    if (!inputValue.trim('')) return
 
     fetch('http://localhost:5000/users/add', {
       method: 'POST',
@@ -46,8 +46,8 @@ function App() {
           <input 
             id="input" 
             type="text"
-            value = {inputvalue}
-            onChange = {e => setInputValue(e.target.values)} 
+            value = {inputValue}
+            onChange = {e => setNewValue(e.target.value)} 
             ></input>  
           <button onClick={handleClick}> + </button>
         </div> 
